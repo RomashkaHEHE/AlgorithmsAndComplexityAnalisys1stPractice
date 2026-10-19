@@ -34,7 +34,7 @@ public class AdjacencyListGraph implements Graph {
     }
 
     @Override
-    public void forEachOngoing(int from, EdgeConsumer consumer) {
+    public void forEachOutgoing(int from, EdgeConsumer consumer) {
         for (AdjacencyListNode node = heads[from];
              node != null;
              node = node.getNext()

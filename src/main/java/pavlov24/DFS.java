@@ -13,7 +13,7 @@ public class DFS {
                 continue;
             }
             visited[v] = true;
-            graph.forEachOngoing(
+            graph.forEachOutgoing(
                     v,
                     (to, weight) -> {
                         if (!visited[to]) stack.push(to);

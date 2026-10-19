@@ -15,7 +15,7 @@ public class BFS {
         visited[start] = true;
         while (!queue.isEmpty()) {
             int current = queue.dequeue();
-            graph.forEachOngoing(
+            graph.forEachOutgoing(
                     current,
                     (to, weight) -> {
                         if (!visited[to]) {
