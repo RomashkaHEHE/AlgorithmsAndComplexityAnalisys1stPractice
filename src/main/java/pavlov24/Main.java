@@ -7,6 +7,7 @@ import pavlov24.graph.MazeGraphAdapter;
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
+
     public static void main(String[] args) {
         Maze maze = MazeGenerator.generate(10, 10, 7777);
         MazeGraphAdapter mazeGraph = new MazeGraphAdapter(maze);

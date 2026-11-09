@@ -5,6 +5,7 @@ import pavlov24.core.Position;
 
 /** Строит графовую модель лабиринта и преобразует координаты в номера вершин. */
 public final class MazeGraphAdapter {
+
     private final Maze maze;
     private final Graph graph;
 

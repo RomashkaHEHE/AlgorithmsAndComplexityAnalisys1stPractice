@@ -2,6 +2,7 @@ package pavlov24.graph;
 
 /** Граф на списках смежности; для лабиринта используется неориентированный вариант. */
 public final class AdjacencyListGraph implements Graph {
+
     private final AdjacencyListNode[] heads;
     private final boolean directed;
 

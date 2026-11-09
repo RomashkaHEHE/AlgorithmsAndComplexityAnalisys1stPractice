@@ -2,6 +2,7 @@ package pavlov24.graph;
 
 /** Узел внутреннего связанного списка смежности. */
 final class AdjacencyListNode {
+
     private final int to;
     private final long weight;
     private final AdjacencyListNode next;
