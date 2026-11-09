@@ -1,4 +1,4 @@
-package pavlov24;
+package pavlov24.core;
 
 public record Position(int x, int y) {
 }
