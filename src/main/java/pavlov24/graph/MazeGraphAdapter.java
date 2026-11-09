@@ -36,6 +36,14 @@ public final class MazeGraphAdapter {
     /** Возвращает состояние, соответствующее номеру вершины. */
     public Position positionOf(int vertex) { return maze.stateAt(vertex); }
 
+    /** Переводит путь из номеров вершин обратно в координаты лабиринта. */
+    public Position[] positionsForPath(int[] path) {
+        if (path == null) throw new IllegalArgumentException("Путь не должен быть null");
+        Position[] positions = new Position[path.length];
+        for (int i = 0; i < path.length; i++) positions[i] = positionOf(path[i]);
+        return positions;
+    }
+
     /** Возвращает длину пути по массиву предков, или -1, если цель не достигнута. */
     public int pathLength(int[] parent, Position target) {
         if (parent == null) throw new IllegalArgumentException("Массив предков не должен быть null");
