@@ -38,13 +38,13 @@ public class Maze /*implements Environment*/ {
                     if (foundStart != null) {
                         throw new IllegalArgumentException("Multiple starts");
                     }
-                    foundStart = new Position(r, c);
+                    foundStart = new Position(c, r);
                 }
                 if (cell == 'G') {
                     if (foundGoal != null) {
                         throw new IllegalArgumentException("Multiple goals");
                     }
-                    foundGoal = new Position(r, c);
+                    foundGoal = new Position(c, r);
                 }
             }
         }
@@ -60,7 +60,7 @@ public class Maze /*implements Environment*/ {
         for (int r = 0; r < rows.length; r++) {
             for (int c = 0; c < width; c++) {
                 if (idAt[r][c] >= 0) {
-                    stateAt[idAt[r][c]] = new Position(r,c);
+                    stateAt[idAt[r][c]] = new Position(c, r);
                 }
             }
         }
