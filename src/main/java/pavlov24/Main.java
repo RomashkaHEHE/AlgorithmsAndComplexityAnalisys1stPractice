@@ -4,24 +4,22 @@ import java.util.Arrays;
 
 public class Main {
     public static void main(String[] args) {
-        //testDFS();
-        Graph graph = new AdjacencyListGraph(5, false);
-        graph.addEdge(0, 1, 5);
-        graph.addEdge(0, 2, 5);
-        graph.addEdge(1, 3, 5);
-        graph.addEdge(2, 4, 5);
+        Graph traversalGraph = GraphExamples.create("graph003");
+        BFSResult bfs = BFS.search(traversalGraph, 0);
+        System.out.println("BFS distances: " + Arrays.toString(bfs.distances()));
+        System.out.println("BFS path 0 -> 8: " + bfs.pathTo(8));
+        System.out.println("DFS reachable: " + Arrays.toString(DFS.search(traversalGraph, 0)));
 
-        int[] result = BFS.search(graph, 0);
-        System.out.println(Arrays.toString(result));
+        DijkstraResult shortestPaths = Dijkstra.search(GraphExamples.create("graph004"), 0);
+        System.out.println("Dijkstra distances: " + Arrays.toString(shortestPaths.distances()));
 
-    }
+        MinimumSpanningForest forest = Kruskal.minimumSpanningForest(
+                GraphExamples.createEdgeList("graph007"));
+        System.out.println("Kruskal weight: " + forest.totalWeight()
+                + ", edges: " + forest.edges());
 
-    private static void testDFS() {
-        Graph graph = new AdjacencyListGraph(4, false);
-        graph.addEdge(0, 2, 2);
-        graph.addEdge(0, 1, 5);
-
-        boolean[] result = DFS.search(graph, 0);
-        System.out.println(Arrays.toString(result));
+        TopologicalSortResult topological = TopologicalSort.sort(
+                GraphExamples.create("graph009"));
+        System.out.println("Topological order: " + topological.order());
     }
 }
