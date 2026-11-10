@@ -30,16 +30,6 @@ public final class ValueIteration {
 
     /** Вычисляет V(s) до сходимости, затем строит политику и проходит по ней от старта. */
     public ValueIterationResult solve() {
-        return solve((sweep, delta, values) -> { });
-    }
-
-    /**
-     * Версия с наблюдателем для покадрового разбора. Снимок values в callback
-     * можно сохранить или визуализировать: изменение массива не повлияет на расчёт.
-     */
-    public ValueIterationResult solve(ValueIterationObserver observer) {
-        if (observer == null) throw new IllegalArgumentException("Наблюдатель не должен быть null");
-
         int stateCount = maze.stateCount();
         int goalId = maze.idOf(maze.goal());
         // Начинаем с V(s)=0 для всех состояний. Ценность цели всегда остаётся нулевой.
@@ -85,9 +75,6 @@ public final class ValueIteration {
             double[] previousValues = values;
             values = nextValues;
             nextValues = previousValues;
-
-            // Отдаём визуализатору неизменяемый снимок после обновления всего слоя.
-            observer.onSweep(sweeps, delta, values.clone());
 
             if (delta < tolerance) {
                 converged = true;

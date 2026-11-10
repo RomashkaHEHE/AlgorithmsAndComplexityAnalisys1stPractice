@@ -18,9 +18,13 @@ public final class BreadthFirstSearch {
         int vertexCount = graph.vertexCount();
         int[] parent = new int[vertexCount];
         Arrays.fill(parent, -1);
+        // distances[v] — число рёбер от старта; -1 означает, что BFS вершину не достиг.
+        int[] distances = new int[vertexCount];
+        Arrays.fill(distances, -1);
         boolean[] visited = new boolean[vertexCount];
         IntQueue queue = new IntQueue(vertexCount);
         visited[start] = true;
+        distances[start] = 0;
         queue.add(start);
         int visitedVertices = 0;
 
@@ -33,13 +37,14 @@ public final class BreadthFirstSearch {
                 if (!visited[next]) {
                     visited[next] = true;
                     parent[next] = current;
+                    distances[next] = distances[current] + 1;
                     queue.add(next);
                 }
             });
         }
 
-        if (!visited[goal]) return new BfsResult(new int[0], visitedVertices);
-        return new BfsResult(reconstructPath(parent, start, goal), visitedVertices);
+        if (!visited[goal]) return new BfsResult(new int[0], distances, visitedVertices);
+        return new BfsResult(reconstructPath(parent, start, goal), distances, visitedVertices);
     }
 
     private static int[] reconstructPath(int[] parent, int start, int goal) {

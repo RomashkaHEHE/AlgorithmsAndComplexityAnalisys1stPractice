@@ -5,9 +5,10 @@ import pavlov24.core.MazeGenerator;
 import pavlov24.graph.BfsResult;
 import pavlov24.graph.BreadthFirstSearch;
 import pavlov24.graph.MazeGraphAdapter;
+import pavlov24.planning.QLearningAgent;
+import pavlov24.planning.QLearningResult;
 import pavlov24.planning.ValueIteration;
 import pavlov24.planning.ValueIterationResult;
-import pavlov24.presentation.MazePrinter;
 
 //TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
@@ -26,26 +27,23 @@ public class Main {
             return;
         }
 
-        System.out.println("Длина кратчайшего пути: " + result.pathLength());
-        System.out.println("Извлечено вершин: " + result.visitedVertices());
-        System.out.println("Кратчайший путь, найденный BFS:");
-        MazePrinter.printWithPath(maze, mazeGraph.positionsForPath(result.path()));
+        System.out.println("BFS: длина пути = " + result.pathLength()
+                + ", извлечено вершин = " + result.visitedVertices());
 
-        ValueIteration valueIteration = new ValueIteration(maze, 0.95, 1e-6, 10_000);
-        ValueIterationResult planning = valueIteration.solve((sweep, delta, values) -> {
-            // Редкие снимки показывают, как оценки распространяются от цели.
-            if (sweep == 1 || sweep % 25 == 0) {
-                System.out.printf("Value Iteration sweep %d, delta = %.6f%n", sweep, delta);
-                MazePrinter.printValues(maze, values);
-            }
-        });
+        ValueIterationResult planning = new ValueIteration(maze, 0.95, 1e-6, 10_000).solve();
         System.out.println("Value Iteration: проходов = " + planning.sweeps()
                 + ", обновлений = " + planning.updates()
                 + ", сходимость = " + planning.converged()
                 + ", длина маршрута = " + planning.pathLength());
-        if (planning.pathLength() >= 0) {
-            System.out.println("Маршрут по политике Value Iteration:");
-            MazePrinter.printWithPath(maze, planning.path());
-        }
+
+        QLearningAgent agent = new QLearningAgent(
+                maze, maze.states(), maze.start(),
+                0.5, 0.95, 1.0, 0.995, 0.05, 777L);
+        QLearningResult learning = agent.train(2_000, 300);
+        System.out.println("Q-learning: успешных эпизодов = " + learning.successfulEpisodes()
+                + " / " + learning.episodes()
+                + ", шагов обучения = " + learning.totalSteps()
+                + ", длина жадного маршрута = " + learning.pathLength()
+                + ", epsilon = " + String.format(java.util.Locale.ROOT, "%.3f", agent.epsilon()));
     }
 }

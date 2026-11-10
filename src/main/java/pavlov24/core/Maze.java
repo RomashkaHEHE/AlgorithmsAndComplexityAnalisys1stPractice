@@ -1,6 +1,6 @@
 package pavlov24.core;
 
-public class Maze /*implements Environment*/ {
+public class Maze implements Environment {
 
     private final String[] rows;
     private final int[][] idAt;
@@ -97,6 +97,7 @@ public class Maze /*implements Environment*/ {
         return idAt[position.y()][position.x()];
     }
 
+    @Override
     public boolean isTerminal(Position state) {
         return state.equals(goal);
     }
@@ -115,6 +116,7 @@ public class Maze /*implements Environment*/ {
      * пошаговую награду -1; вход в цель завершает эпизод и даёт +100.
      */
 
+    @Override
     public Transition step(Position state, Action action) {
         if (isTerminal(state)) {
             return new Transition(state, 0.0, true);
