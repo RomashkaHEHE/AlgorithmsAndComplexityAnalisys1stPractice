@@ -3,6 +3,7 @@ package pavlov24;
 public class DFS {
 
     public static boolean[] search(Graph graph, int start) {
+        GraphChecks.requireVertex(graph, start);
         boolean[] visited = new boolean[graph.vertexCount()];
         Stack stack = new Stack();
         stack.push(start);
