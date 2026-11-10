@@ -28,6 +28,15 @@ public final class GraphExamples {
         }
     }
 
+    /** Создаёт списочное представление графов для Краскала: graph007 или graph008. */
+    public static EdgeGraph createEdgeList(String name) {
+        switch (name) {
+            case "graph007": return graph007KruskalNetworkEdgeList();
+            case "graph008": return graph008KruskalForestEdgeList();
+            default: throw new IllegalArgumentException("No edge-list example: " + name);
+        }
+    }
+
     /** Дерево для первого знакомства с DFS. */
     public static Graph graph001DfsTree() {
         AdjacencyListGraph graph = new AdjacencyListGraph(7, false);
@@ -37,7 +46,7 @@ public final class GraphExamples {
         return graph;
     }
 
-    /** Граф с циклом и перемычкой для наблюдения visited в DFS. */
+    /** Граф с циклом и перемычкой для демонстрации множества посещённых вершин в DFS. */
     public static Graph graph002DfsBranches() {
         AdjacencyListGraph graph = new AdjacencyListGraph(8, false);
         add(graph, 0, 1, 1); add(graph, 0, 2, 1); add(graph, 1, 3, 1);
@@ -98,7 +107,7 @@ public final class GraphExamples {
         return graph;
     }
 
-    /** DAG зависимостей сборки. */
+    /** Ориентированный ациклический граф зависимостей сборки. */
     public static Graph graph009TopologicalBuild() {
         AdjacencyListGraph graph = new AdjacencyListGraph(7, true);
         add(graph, 0, 2, 1); add(graph, 0, 3, 1); add(graph, 1, 3, 1);
@@ -107,7 +116,7 @@ public final class GraphExamples {
         return graph;
     }
 
-    /** DAG с параллельными ветвями и несколькими начальными вершинами. */
+    /** Ориентированный ациклический граф с параллельными ветвями и несколькими начальными вершинами. */
     public static Graph graph010TopologicalBranches() {
         AdjacencyListGraph graph = new AdjacencyListGraph(8, true);
         add(graph, 0, 1, 1); add(graph, 0, 3, 1); add(graph, 2, 4, 1);
@@ -124,7 +133,28 @@ public final class GraphExamples {
         return graph;
     }
 
+    /** Списочное представление связной сети для алгоритма Краскала. */
+    public static EdgeListGraph graph007KruskalNetworkEdgeList() {
+        EdgeListGraph graph = new EdgeListGraph(6, false);
+        add(graph, 0, 1, 4); add(graph, 0, 2, 1); add(graph, 1, 2, 2);
+        add(graph, 1, 3, 5); add(graph, 2, 3, 3); add(graph, 2, 4, 8);
+        add(graph, 3, 4, 2); add(graph, 4, 5, 1); add(graph, 3, 5, 7);
+        return graph;
+    }
+
+    /** Списочное представление несвязной сети для минимального остовного леса. */
+    public static EdgeListGraph graph008KruskalForestEdgeList() {
+        EdgeListGraph graph = new EdgeListGraph(7, false);
+        add(graph, 0, 1, 2); add(graph, 1, 2, 3); add(graph, 0, 2, 5);
+        add(graph, 3, 4, 1); add(graph, 4, 5, 4); add(graph, 3, 5, 6);
+        return graph;
+    }
+
     private static void add(AdjacencyListGraph graph, int from, int to, long weight) {
+        graph.addEdge(from, to, weight);
+    }
+
+    private static void add(EdgeListGraph graph, int from, int to, long weight) {
         graph.addEdge(from, to, weight);
     }
 }
