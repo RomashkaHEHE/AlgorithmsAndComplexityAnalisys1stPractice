@@ -22,7 +22,14 @@ classDiagram
     DenseNeuralNetwork --> Softmax
     DenseNeuralNetwork --> CategoricalCrossEntropy
     DenseNeuralNetwork --> SgdOptimizer
+    DenseNeuralNetwork --> Backpropagation
+    DenseNeuralNetwork --> BatchGradients
     DenseNeuralNetwork --> NetworkWeights
+    BatchGradients --> DenseLayerMath
+    Backpropagation --> BatchGradients
+    Backpropagation --> CategoricalCrossEntropy
+    Backpropagation --> DenseLayerMath
+    Backpropagation --> ActivationFunctions
     BackpropWalkthroughPanel --> BackpropPhase
     BackpropWalkthroughPanel --> BackpropWalkthroughPresenter
     BackpropWalkthroughPanel --> BackpropExample
@@ -40,11 +47,13 @@ classDiagram
 4. **`Softmax`** — преобразование логитов в вероятности.
 5. **`CategoricalCrossEntropy`** — loss правильного класса и `p−oneHot(y)`.
 6. **`SgdOptimizer`** — применение обновления к векторам и матрицам.
-7. **`DenseNeuralNetwork`** — собрать прямой проход и batch-backprop из готовых функций.
-8. **`EpochTrainer`** — перемешать данные, нарезать mini-batch-и и вызвать `trainBatch`.
-9. **`ArrowRecognizer` и UI** — уже готовы; связывают реализованные части и показывают результат.
+7. **`BatchGradients`** — отдельные накопители параметров, bias и loss для batch.
+8. **`Backpropagation`** — обратный проход одного примера и накопление результата.
+9. **`DenseNeuralNetwork`** — короткий координатор: forward по примерам → backprop helper → update.
+10. **`EpochTrainer`** — перемешать данные, нарезать mini-batch-и и вызвать `trainBatch`.
+11. **`ArrowRecognizer` и UI** — уже готовы; связывают реализованные части и показывают результат.
 
-Первые шесть классов независимы и могут быть реализованы в любом порядке. Нумерация — рекомендуемый учебный маршрут от функций и циклов к связанным вычислениям. После шага 7 можно проверить предсказание, после шага 8 — полный цикл обучения.
+Первые шесть классов независимы и могут быть реализованы в любом порядке. `BatchGradients` зависит от `DenseLayerMath`, а `Backpropagation` зависит от `BatchGradients`, `CategoricalCrossEntropy`, `DenseLayerMath` и `ActivationFunctions`. Нумерация — рекомендуемый учебный маршрут от функций и циклов к связанным вычислениям. После реализации математики можно проверить предсказание, после тренера эпохи — полный цикл обучения.
 
 Пакет `pavlov24.training` содержит следующие TODO:
 
@@ -54,8 +63,11 @@ classDiagram
 4. `Softmax.probabilities` — логиты в вероятности.
 5. `CategoricalCrossEntropy.loss`, `logitsGradient` — функция потерь и выходная delta.
 6. `SgdOptimizer.update` — обновление векторов и матриц.
-7. `DenseNeuralNetwork.trainBatch` — собрать forward, loss, обратный проход и обновление.
-8. `EpochTrainer.trainEpoch` — перемешивание и обработка mini-batch-ей.
+7. `BatchGradients.addLoss`, `accumulateOutputLayer`, `accumulateHiddenLayer`, `meanLoss` — хранение и суммирование градиентов и loss.
+8. `Backpropagation.accumulateExample`, `hiddenDelta` — обратный проход одного примера.
+9. `EpochTrainer.trainEpoch` — перемешивание и обработка mini-batch-ей.
+
+`DenseNeuralNetwork.trainBatch` уже оставлен коротким координатором. Студенты читают его как общую последовательность и реализуют детали в `BatchGradients` и `Backpropagation`, а затем используют готовый координатор для интеграции.
 
 ## Размеры сети
 
@@ -172,7 +184,36 @@ $$
 
 Используйте один и тот же learning rate для весов и bias. Обновление выполняется один раз после всего mini-batch, а не после каждого отдельного примера.
 
-## 7. Эпоха и mini-batch-и
+## 7. Накопление результата mini-batch: `BatchGradients`
+
+`BatchGradients` создаёт нулевые матрицы и векторы той же формы, что и параметры сети. Для каждого примера добавляются его loss и градиенты. Реализуйте:
+
+- `addLoss(sampleLoss)`: прибавить loss примера к `totalLoss`;
+- `accumulateOutputLayer(hidden, outputDelta)`: прибавить каждую выходную delta к градиенту `b₂` и вызвать `DenseLayerMath.accumulateWeightGradient(outputWeightGradients, hidden, outputDelta)`;
+- `accumulateHiddenLayer(input, hiddenDelta)`: аналогично накопить градиент `b₁` и вызвать helper для `W₁`;
+- `meanLoss(batchSize)`: вернуть `totalLoss / batchSize`.
+
+У методов накопления есть `accumulate` в имени: они прибавляют вклад примера и не очищают уже собранные значения.
+
+## 8. Backprop одного примера: `Backpropagation`
+
+`accumulateExample(...)` получает результат прямого прохода, правильный класс, текущие `W₂` и накопитель batch. Реализуйте этапы в таком порядке:
+
+1. Найти `outputDelta` через `CategoricalCrossEntropy.logitsGradient(probabilities, correctClass, batchSize)`.
+2. Передать `hidden` и `outputDelta` в `gradients.accumulateOutputLayer`.
+3. Вычислить ошибку до производной активации: `propagatedDelta = DenseLayerMath.propagateDelta(outputDelta, outputWeights)`.
+4. Найти `hiddenDelta(propagatedDelta, hidden)`.
+5. Вызвать `gradients.accumulateHiddenLayer(input, hiddenDelta)`.
+
+Метод `hiddenDelta` для каждого нейрона умножает переданную delta на производную sigmoid, вычисленную через сохранённую активацию:
+
+$$
+\delta_{1,h}=propagatedDelta_h\,a_{1,h}(1-a_{1,h}).
+$$
+
+Веса `W₂` в этом методе только читаются. Их нельзя обновлять до завершения backprop всех примеров mini-batch.
+
+## 9. Эпоха и mini-batch-и
 
 Одна эпоха — один проход по каждому примеру обучающего набора:
 

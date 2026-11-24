@@ -1,0 +1,11 @@
+# Maven build output
+/target/
+
+# IDE metadata
+/.idea/
+*.iml
+/out/
+
+# Compiled Java files and macOS metadata
+*.class
+.DS_Store

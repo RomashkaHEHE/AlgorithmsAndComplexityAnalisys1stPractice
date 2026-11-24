@@ -63,9 +63,9 @@ public final class DenseNeuralNetwork {
     }
 
     /**
-     * Выполняет один шаг обучения на mini-batch: прямой проход, loss, обратный проход,
-     * накопление средних градиентов и одно обновление всех параметров методом SGD.
-     * Градиенты вычисляются на старых весах, и веса меняются только после всего batch.
+     * Организует один шаг обучения: проверяет вход, обрабатывает примеры и применяет
+     * накопленные градиенты. Детали обратного прохода делегированы {@link Backpropagation},
+     * а градиенты собираются в {@link BatchGradients}.
      *
      * @param batch непустой список размеченных обучающих примеров
      * @param learningRate положительный конечный размер шага SGD
@@ -79,12 +79,23 @@ public final class DenseNeuralNetwork {
             throw new IllegalArgumentException("learningRate должен быть положительным конечным числом");
         }
 
-        // TODO: реализуйте шаги алгоритма из TRAINING_ALGORITHMS.md:
-        // создать нулевые градиенты; пройти примеры; вычислить forward и loss;
-        // получить delta выходов; накопить градиенты выходного слоя;
-        // распространить delta в скрытый слой и накопить его градиенты;
-        // один раз применить applyUpdate после всего batch.
-        return Double.NaN;
+        int batchSize = batch.size();
+        BatchGradients gradients = new BatchGradients(inputSize, hiddenSize, outputSize);
+
+        for (ArrowSample sample : batch) {
+            double[] input = sample.pixels();
+            if (input.length != inputSize) throw new IllegalArgumentException("Размер входа не совпадает с сетью");
+
+            double[] hidden = activateHidden(input);
+            double[] probabilities = outputProbabilities(hidden);
+            int correctClass = sample.direction().index();
+            gradients.addLoss(CategoricalCrossEntropy.loss(probabilities, correctClass));
+            Backpropagation.accumulateExample(input, hidden, probabilities, correctClass,
+                    outputWeights, batchSize, gradients);
+        }
+
+        applyUpdate(gradients, learningRate);
+        return gradients.meanLoss(batchSize);
     }
 
     /**
@@ -134,19 +145,14 @@ public final class DenseNeuralNetwork {
      * Применяет SGD к обеим матрицам весов и обоим векторам bias.
      * Все градиенты уже усреднены по mini-batch.
      *
-     * @param gradientInputWeights градиенты матрицы входного слоя
-     * @param gradientHiddenBias градиенты смещений скрытого слоя
-     * @param gradientOutputWeights градиенты матрицы выходного слоя
-     * @param gradientOutputBias градиенты смещений выходного слоя
+     * @param gradients накопленные градиенты mini-batch
      * @param learningRate размер шага оптимизации
      */
-    private void applyUpdate(double[][] gradientInputWeights, double[] gradientHiddenBias,
-                             double[][] gradientOutputWeights, double[] gradientOutputBias,
-                             double learningRate) {
-        SgdOptimizer.update(inputWeights, gradientInputWeights, learningRate);
-        SgdOptimizer.update(hiddenBias, gradientHiddenBias, learningRate);
-        SgdOptimizer.update(outputWeights, gradientOutputWeights, learningRate);
-        SgdOptimizer.update(outputBias, gradientOutputBias, learningRate);
+    private void applyUpdate(BatchGradients gradients, double learningRate) {
+        SgdOptimizer.update(inputWeights, gradients.inputWeightGradients(), learningRate);
+        SgdOptimizer.update(hiddenBias, gradients.hiddenBiasGradients(), learningRate);
+        SgdOptimizer.update(outputWeights, gradients.outputWeightGradients(), learningRate);
+        SgdOptimizer.update(outputBias, gradients.outputBiasGradients(), learningRate);
     }
 
     /**
