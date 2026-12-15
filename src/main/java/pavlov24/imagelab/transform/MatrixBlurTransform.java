@@ -15,10 +15,14 @@ public final class MatrixBlurTransform extends AbstractImageTransform {
     }
 
     @Override public ImageData apply(ImageData source, Map<String, Double> parameters) {
-        // TODO: переведите RGB в матрицу яркости A, постройте Hy и Hx по radius,
-        // вычислите C = Hy · A · Hxᵀ выбранным алгоритмом и верните серое изображение.
-        // Параметр algorithm: 0 — обычное умножение, 1 — блочное.
-        return source;
+        int radius = parameters.getOrDefault("radius", 1.0).intValue();
+        boolean blocked = parameters.getOrDefault("algorithm", 0.0) == 1.0;
+
+        double[][] a = toGrayMatrix(source);
+        double[][] hy = ImageMatrices.averagingMatrix(source.height(), radius);
+        double[][] hx = ImageMatrices.averagingMatrix(source.width(), radius);
+        double[][] verticalBlur = multiply(hy, a, blocked);
+        return toGrayImage(multiply(verticalBlur, ImageMatrices.transpose(hx), blocked));
     }
 
     /** Выбирает публичную реализацию умножения, соответствующую режиму вкладки. */

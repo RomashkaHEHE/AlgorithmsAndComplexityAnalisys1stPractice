@@ -19,8 +19,16 @@ public final class AppearWaveEffect implements AnimationEffect {
     @Override public List<SliderSpec> parameters() { return PARAMETERS; }
 
     @Override public ImageData render(ImageData source, double progress, Map<String, Double> parameters) {
-        // TODO: постройте коэффициент видимости для каждого пикселя по progress и softness,
-        // примените его к исходному цвету и верните новый кадр.
-        return source;
+        double softness = parameters.getOrDefault("softness", 0.08);
+        return AnimationEffectSupport.scaleByOpacity(source, visibilityMask(source.width(), progress, softness));
+    }
+
+    static AnimationEffectSupport.AlphaFunction visibilityMask(int width, double progress, double softness) {
+        // Фронт проходит ещё одну ширину перехода, чтобы крайние кадры были полностью чёрным и исходным.
+        double front = progress * (1 + softness);
+        return (x, y) -> {
+            double position = width == 1 ? 0.5 : (double) x / (width - 1);
+            return AnimationEffectSupport.smooth((front - position) / softness);
+        };
     }
 }
