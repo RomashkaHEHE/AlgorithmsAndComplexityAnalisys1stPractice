@@ -1,0 +1,15 @@
+﻿CityCrossroads
+0 1 2 3 4 5
+0 1 2 3 4 5
+0 1 2 3 4 5
+Delivery
+YES
+YES
+YES
+SecondNetwork
+first=6 second=7
+SecondNetwork --different
+first=6 second=6
+ExamSchedule --counts
+layers: 0 1 2 | 3 4 | 5
+counts: 3 2 1
