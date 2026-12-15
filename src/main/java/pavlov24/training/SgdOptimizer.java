@@ -18,7 +18,9 @@ public final class SgdOptimizer {
      * @param learningRate положительный размер шага оптимизации
      */
     public static void update(double[][] parameters, double[][] gradients, double learningRate) {
-        // TODO: примените параметр -= learningRate * gradient к каждому элементу.
+        for (int i = 0; i < parameters.length; i++) {
+            update(parameters[i], gradients[i], learningRate);
+        }
     }
 
     /**
@@ -30,6 +32,8 @@ public final class SgdOptimizer {
      * @param learningRate положительный размер шага оптимизации
      */
     public static void update(double[] parameters, double[] gradients, double learningRate) {
-        // TODO: тот же SGD update для одномерного массива.
+        for (int i = 0; i < parameters.length; i++) {
+            parameters[i] -= learningRate * gradients[i];
+        }
     }
 }

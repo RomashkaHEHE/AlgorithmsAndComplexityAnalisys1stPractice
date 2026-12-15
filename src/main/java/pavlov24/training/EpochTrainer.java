@@ -41,9 +41,14 @@ public final class EpochTrainer {
      */
     public synchronized double trainEpoch(ArrowDataset dataset, int batchSize, double learningRate) {
         if (batchSize < 1) throw new IllegalArgumentException("batchSize должен быть >= 1");
-        // TODO: сделайте копию dataset.samples(), перемешайте её shuffleRandom;
-        // обходите копию mini-batch-ами и вызовите network.trainBatch для каждого;
-        // усредните потери с весом batch.size(), чтобы корректно обработать последний batch.
-        return Double.NaN;
+        List<ArrowSample> samples = new ArrayList<>(dataset.samples());
+        Collections.shuffle(samples, shuffleRandom);
+        double loss = 0;
+        for (int start = 0; start < samples.size(); start += batchSize) {
+            int end = Math.min(start + batchSize, samples.size());
+            List<ArrowSample> batch = samples.subList(start, end);
+            loss += network.trainBatch(batch, learningRate) * batch.size();
+        }
+        return loss / samples.size();
     }
 }

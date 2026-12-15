@@ -25,10 +25,10 @@ public final class Backpropagation {
     public static void accumulateExample(double[] input, double[] hidden, double[] probabilities,
                                          int correctClass, double[][] outputWeights, int batchSize,
                                          BatchGradients gradients) {
-        // TODO 1: получите outputDelta методом CategoricalCrossEntropy.logitsGradient.
-        // TODO 2: накопите градиенты выходного слоя через gradients.accumulateOutputLayer.
-        // TODO 3: передайте delta назад через outputWeights с помощью DenseLayerMath.
-        // TODO 4: найдите hiddenDelta методом ниже и накопите скрытый слой.
+        double[] outputDelta = CategoricalCrossEntropy.logitsGradient(probabilities, correctClass, batchSize);
+        gradients.accumulateOutputLayer(hidden, outputDelta);
+        double[] propagated = DenseLayerMath.propagateDelta(outputDelta, outputWeights);
+        gradients.accumulateHiddenLayer(input, hiddenDelta(propagated, hidden));
     }
 
     /**
@@ -40,7 +40,9 @@ public final class Backpropagation {
      */
     public static double[] hiddenDelta(double[] propagatedDelta, double[] hidden) {
         double[] delta = new double[hidden.length];
-        // TODO: по каждому h умножьте propagatedDelta[h] на производную sigmoid(hidden[h]).
+        for (int i = 0; i < hidden.length; i++) {
+            delta[i] = propagatedDelta[i] * ActivationFunctions.sigmoidDerivativeFromOutput(hidden[i]);
+        }
         return delta;
     }
 }

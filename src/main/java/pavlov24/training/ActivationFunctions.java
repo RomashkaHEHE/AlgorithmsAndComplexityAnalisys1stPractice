@@ -17,8 +17,11 @@ public final class ActivationFunctions {
      * @return значение {@code 1 / (1 + exp(-x))} в интервале (0, 1)
      */
     public static double sigmoid(double x) {
-        // TODO: sigmoid(x) = 1 / (1 + exp(-x)); используйте устойчивую ветку для x < 0.
-        return 0.5;
+        if (x >= 0) {
+            return 1 / (1 + Math.exp(-x));
+        }
+        double exp = Math.exp(x);
+        return exp / (1 + exp);
     }
 
     /**
@@ -29,7 +32,6 @@ public final class ActivationFunctions {
      * @return производная {@code activation * (1 - activation)}
      */
     public static double sigmoidDerivativeFromOutput(double activation) {
-        // TODO: выразите производную через уже вычисленное значение sigmoid.
-        return 0.0;
+        return activation * (1 - activation);
     }
 }

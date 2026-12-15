@@ -33,25 +33,28 @@ public final class BatchGradients {
 
     /** Добавляет loss одного примера к сумме batch. */
     public void addLoss(double sampleLoss) {
-        // TODO: добавьте loss этого примера к сумме batch.
+        totalLoss += sampleLoss;
     }
 
     /** Добавляет градиенты выходных весов и bias текущего примера. */
     public void accumulateOutputLayer(double[] hidden, double[] outputDelta) {
-        // TODO: сложите outputDelta в градиенты bias выходного слоя.
-        // Затем вызовите DenseLayerMath.accumulateWeightGradient для outputWeightGradients.
+        for (int i = 0; i < outputDelta.length; i++) {
+            outputBiasGradients[i] += outputDelta[i];
+        }
+        DenseLayerMath.accumulateWeightGradient(outputWeightGradients, hidden, outputDelta);
     }
 
     /** Добавляет градиенты скрытых весов и bias текущего примера. */
     public void accumulateHiddenLayer(double[] input, double[] hiddenDelta) {
-        // TODO: сложите hiddenDelta в градиенты bias скрытого слоя.
-        // Затем вызовите DenseLayerMath.accumulateWeightGradient для inputWeightGradients.
+        for (int i = 0; i < hiddenDelta.length; i++) {
+            hiddenBiasGradients[i] += hiddenDelta[i];
+        }
+        DenseLayerMath.accumulateWeightGradient(inputWeightGradients, input, hiddenDelta);
     }
 
     /** @param batchSize число примеров; @return средний loss mini-batch */
     public double meanLoss(int batchSize) {
-        // TODO: верните сумму loss, делённую на размер batch.
-        return Double.NaN;
+        return totalLoss / batchSize;
     }
 
     /** @return градиенты входной матрицы весов, накопленные по всему batch */

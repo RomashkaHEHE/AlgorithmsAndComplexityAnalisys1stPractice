@@ -20,8 +20,7 @@ public final class CategoricalCrossEntropy {
      * @return значение cross-entropy; чем выше вероятность правильного класса, тем меньше loss
      */
     public static double loss(double[] probabilities, int correctClass) {
-        // TODO: верните -log вероятности правильного класса, используя MIN_PROBABILITY.
-        return Double.NaN;
+        return -Math.log(Math.max(probabilities[correctClass], MIN_PROBABILITY));
     }
 
     /**
@@ -35,8 +34,13 @@ public final class CategoricalCrossEntropy {
      */
     public static double[] logitsGradient(double[] probabilities, int correctClass, int batchSize) {
         double[] gradient = new double[probabilities.length];
-        // TODO: скопируйте вероятности, вычтите 1 у правильного класса,
-        // затем разделите каждый элемент на batchSize.
+        for (int i = 0; i < probabilities.length; i++) {
+            gradient[i] = probabilities[i];
+            if (i == correctClass) {
+                gradient[i] -= 1;
+            }
+            gradient[i] /= batchSize;
+        }
         return gradient;
     }
 }

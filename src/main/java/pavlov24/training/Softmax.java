@@ -18,9 +18,18 @@ public final class Softmax {
      */
     public static double[] probabilities(double[] logits) {
         double[] probabilities = new double[logits.length];
-        // TODO: вычислите max(logits), exp(logit - max), сумму и нормируйте.
-        // Пока возвращается равномерное распределение.
-        for (int i = 0; i < probabilities.length; i++) probabilities[i] = 1.0 / probabilities.length;
+        double max = logits[0];
+        for (double value : logits) {
+            max = Math.max(max, value);
+        }
+        double sum = 0;
+        for (int i = 0; i < logits.length; i++) {
+            probabilities[i] = Math.exp(logits[i] - max);
+            sum += probabilities[i];
+        }
+        for (int i = 0; i < logits.length; i++) {
+            probabilities[i] /= sum;
+        }
         return probabilities;
     }
 }
