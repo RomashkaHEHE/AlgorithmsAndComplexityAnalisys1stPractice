@@ -16,7 +16,6 @@ public final class RotationTransform extends AbstractImageTransform {
         double radians = Math.toRadians(parameters.getOrDefault("angle", 0.0));
         double cos = Math.cos(radians);
         double sin = Math.sin(radians);
-        // Погрешность sin/cos на углах, кратных 90°, не должна сдвигать пиксели за границу.
         if (Math.abs(cos) < 1e-12) cos = 0;
         if (Math.abs(sin) < 1e-12) sin = 0;
 

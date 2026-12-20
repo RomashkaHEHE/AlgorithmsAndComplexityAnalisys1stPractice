@@ -24,7 +24,6 @@ public final class AppearWaveEffect implements AnimationEffect {
     }
 
     static AnimationEffectSupport.AlphaFunction visibilityMask(int width, double progress, double softness) {
-        // Фронт проходит ещё одну ширину перехода, чтобы крайние кадры были полностью чёрным и исходным.
         double front = progress * (1 + softness);
         return (x, y) -> {
             double position = width == 1 ? 0.5 : (double) x / (width - 1);
