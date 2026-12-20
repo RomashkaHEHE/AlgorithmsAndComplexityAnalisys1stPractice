@@ -14,10 +14,8 @@ public class Benchmark {
         Random random = new Random(42);
         new File("results").mkdirs();
 
-        try (PrintWriter table = new PrintWriter("results/results.csv");
-             PrintWriter raw = new PrintWriter("results/raw.csv")) {
+        try (PrintWriter table = new PrintWriter("results/results.csv")) {
             table.println("type,n,bubble_ms,quick_ms");
-            raw.println("type,n,repeat,bubble_ns,quick_ns");
 
             for (int type = 0; type < 2; type++) {
                 String name = type == 0 ? "random" : "reversed";
@@ -48,7 +46,6 @@ public class Benchmark {
                         }
                         bubbleTotal += bubbleTime;
                         quickTotal += quickTime;
-                        raw.println(name + "," + n + "," + (repeat + 1) + "," + bubbleTime + "," + quickTime);
                     }
 
                     double bubbleMs = bubbleTotal / (double) repeats / 1_000_000;
