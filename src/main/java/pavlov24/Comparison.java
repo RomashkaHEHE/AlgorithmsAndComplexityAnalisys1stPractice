@@ -15,8 +15,8 @@ import java.util.Locale;
 public class Comparison {
     public static void main(String[] args) {
         int[] seeds = {42, 123, 777, 2026, 31415};
-        System.out.println("| Seed | BFS: путь | Извлечено вершин | VI: путь | Проходы VI | Обновления VI | Q: путь | Шаги обучения Q | Успехи Q | Доля |");
-        System.out.println("|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|");
+        System.out.println("| Seed | Путь BFS | Путь Value Iteration | Путь Q-learning | Шаги обучения Q | Успешные эпизоды Q |");
+        System.out.println("|---:|---:|---:|---:|---:|---:|");
         for (int seed : seeds) {
             Maze maze = MazeGenerator.generate(10, 10, seed);
             MazeGraphAdapter graph = new MazeGraphAdapter(maze);
@@ -26,10 +26,9 @@ public class Comparison {
             QLearningAgent agent = new QLearningAgent(maze, maze.states(), maze.start(),
                     0.5, 0.95, 1.0, 0.995, 0.05, 777L);
             QLearningResult q = agent.train(2000, 300);
-            System.out.printf(Locale.ROOT, "| %d | %d | %d | %d | %d | %d | %d | %d | %d/%d | %.2f%% |%n",
-                    seed, bfs.pathLength(), bfs.visitedVertices(), vi.pathLength(),
-                    vi.sweeps(), vi.updates(), q.pathLength(), q.totalSteps(),
-                    q.successfulEpisodes(), q.episodes(), 100.0 * q.successfulEpisodes() / q.episodes());
+            System.out.printf(Locale.ROOT, "| %d | %d | %d | %d | %d | %.2f%% |%n",
+                    seed, bfs.pathLength(), vi.pathLength(), q.pathLength(), q.totalSteps(),
+                    100.0 * q.successfulEpisodes() / q.episodes());
         }
     }
 }
