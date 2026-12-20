@@ -60,51 +60,16 @@ public class SecondNetwork {
         return tree.count == n - 1 ? tree : null;
     }
 
-    static long[] solve(int n, Edge[] edges, boolean strict) {
+    static long[] solve(int n, Edge[] edges) {
         Edge[] sorted = edges.clone();
         Arrays.sort(sorted, Comparator.comparingLong(edge -> edge.w));
         Tree first = kruskal(n, sorted, -1);
         if (first == null) return null;
         long second = Long.MAX_VALUE;
-        if (!strict) {
-            for (Edge edge : sorted) {
-                if (first.selected[edge.id]) {
-                    Tree candidate = kruskal(n, sorted, edge.id);
-                    if (candidate != null) second = Math.min(second, candidate.cost);
-                }
-            }
-        } else {
-            Graph tree = new Graph(n, 2 * Math.max(0, n - 1));
-            for (Edge edge : sorted) {
-                if (first.selected[edge.id]) {
-                    tree.add(edge.u, edge.v, edge.w);
-                    tree.add(edge.v, edge.u, edge.w);
-                }
-            }
-            for (Edge edge : sorted) {
-                if (first.selected[edge.id] || edge.u == edge.v) continue;
-                int[] parent = new int[n];
-                long[] weight = new long[n];
-                Arrays.fill(parent, -1);
-                int[] queue = new int[n];
-                int front = 0, back = 0;
-                queue[back++] = edge.u;
-                parent[edge.u] = edge.u;
-                while (front < back && parent[edge.v] == -1) {
-                    int v = queue[front++];
-                    for (int e = tree.head[v]; e != -1; e = tree.next[e]) {
-                        int u = tree.to[e];
-                        if (parent[u] == -1) {
-                            parent[u] = v;
-                            weight[u] = tree.weight[e];
-                            queue[back++] = u;
-                        }
-                    }
-                }
-                for (int v = edge.v; v != edge.u; v = parent[v]) {
-                    long candidate = first.cost + edge.w - weight[v];
-                    if (candidate > first.cost) second = Math.min(second, candidate);
-                }
+        for (Edge edge : sorted) {
+            if (first.selected[edge.id]) {
+                Tree candidate = kruskal(n, sorted, edge.id);
+                if (candidate != null) second = Math.min(second, candidate.cost);
             }
         }
         return new long[]{first.cost, second};
@@ -118,8 +83,7 @@ public class SecondNetwork {
         for (int i = 0; i < m; i++) {
             edges[i] = new Edge(in.nextInt(), in.nextInt(), in.nextLong(), i);
         }
-        boolean strict = args.length == 0 || !args[0].equals("--different");
-        long[] result = solve(n, edges, strict);
+        long[] result = solve(n, edges);
         if (result == null) {
             System.out.println("DISCONNECTED");
         } else {

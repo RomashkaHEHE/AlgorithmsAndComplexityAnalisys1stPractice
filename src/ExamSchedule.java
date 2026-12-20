@@ -45,10 +45,5 @@ public class ExamSchedule {
             for (int v : result[i]) line.append(' ').append(v);
         }
         System.out.println(line);
-        if (args.length > 0 && args[0].equals("--counts")) {
-            System.out.print("counts:");
-            for (int[] layer : result) System.out.print(" " + layer.length);
-            System.out.println();
-        }
     }
 }

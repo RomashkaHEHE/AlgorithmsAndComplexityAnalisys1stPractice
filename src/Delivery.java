@@ -35,15 +35,13 @@ public class Delivery {
         int n = in.nextInt();
         int m = in.nextInt();
         int s = in.nextInt();
-        boolean undirected = args.length > 0 && args[0].equals("--undirected");
-        Graph graph = new Graph(n, undirected ? 2 * m : m);
+        Graph graph = new Graph(n, m);
         for (int i = 0; i < m; i++) {
             int u = in.nextInt();
             int v = in.nextInt();
             long w = in.nextLong();
             if (w < 0 || w == Long.MAX_VALUE) throw new IllegalArgumentException();
             graph.add(u, v, w);
-            if (undirected) graph.add(v, u, w);
         }
         long[] distance = distances(graph, s);
         int q = in.nextInt();
