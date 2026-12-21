@@ -3,28 +3,6 @@ import java.util.Comparator;
 import java.util.Scanner;
 
 public class SecondNetwork {
-    static class Edge {
-        int u, v, id;
-        long w;
-
-        Edge(int u, int v, long w, int id) {
-            this.u = u;
-            this.v = v;
-            this.w = w;
-            this.id = id;
-        }
-    }
-
-    static class Tree {
-        long cost;
-        boolean[] selected;
-        int count;
-
-        Tree(int m) {
-            selected = new boolean[m];
-        }
-    }
-
     static int find(int[] parent, int v) {
         while (parent[v] != v) {
             parent[v] = parent[parent[v]];
