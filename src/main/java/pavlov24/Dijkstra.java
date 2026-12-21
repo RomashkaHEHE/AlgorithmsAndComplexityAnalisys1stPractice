@@ -23,18 +23,18 @@ public final class Dijkstra {
         queue.add(new Entry(source, 0));
         while (!queue.isEmpty()) {
             Entry current = queue.removeMin();
-            if (current.distance != distance[current.vertex]) continue; // Устаревшая запись в куче.
+            if (current.distance() != distance[current.vertex()]) continue; // Устаревшая запись в куче.
 
-            graph.forEachOutgoing(current.vertex, (to, weight) -> {
+            graph.forEachOutgoing(current.vertex(), (to, weight) -> {
                 long candidate;
                 try {
-                    candidate = Math.addExact(current.distance, weight);
+                    candidate = Math.addExact(current.distance(), weight);
                 } catch (ArithmeticException overflow) {
                     throw new ArithmeticException("path length exceeds long range");
                 }
                 if (candidate < distance[to]) {
                     distance[to] = candidate;
-                    parent[to] = current.vertex;
+                    parent[to] = current.vertex();
                     queue.add(new Entry(to, candidate));
                 }
             });
@@ -51,6 +51,4 @@ public final class Dijkstra {
             });
         }
     }
-
-    private record Entry(int vertex, long distance) { }
 }
